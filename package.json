@@ -1,6 +1,6 @@
 {
   "name": "dsh-ssh-workspace",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Transparent SSH workspaces for DeepSeek Harness Desktop 0.2: local runtime, remote files, search and Bash.",
   "repository": {
     "type": "git",
@@ -127,7 +127,7 @@
     }
   },
   "dependencies": {
-    "@microsoft/agent-host-protocol": "0.7.0"
+    "@microsoft/agent-host-protocol": "1.1.0"
   },
   "devDependencies": {
     "@deepseek-ai/cordis": "4.0.4",

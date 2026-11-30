@@ -261,7 +261,7 @@ async function probeServer(sshTarget: string, sshArgs: string[]): Promise<{
   error?: string
 }> {
   const command = 'printf "hostname=%s\\n" "$(hostname)"; for dsh_cmd in bash pwsh rg code; do if command -v "$dsh_cmd" >/dev/null 2>&1; then printf "%s=1\\n" "$dsh_cmd"; else printf "%s=0\\n" "$dsh_cmd"; fi; done'
-  const child = spawn('ssh', [...sshArgs, '-T', '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=5', sshTarget, command], {
+  const child = spawn('ssh', [...sshArgs, '-T', '-o', 'ClearAllForwardings=yes', '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=5', sshTarget, command], {
     windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'],
   })
   const stdout: Buffer[] = []

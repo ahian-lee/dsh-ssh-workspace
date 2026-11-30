@@ -48,6 +48,29 @@ export function quotePosix(value: string): string {
   return `'${value.replaceAll("'", "'\"'\"'")}'`
 }
 
+/**
+ * SSH options for sessions that only run a remote command.
+ *
+ * A user's ~/.ssh/config may forward ports for every connection to the host
+ * (commonly a `RemoteForward` that publishes a local proxy to the remote
+ * loopback). Those forwards are not ours to hold: a single remote port can be
+ * bound once, so concurrent plugin sessions would trade the warning
+ * "remote port forwarding failed for listen port N" and could evict the
+ * tunnel the user actually relies on. Command-only sessions need no
+ * forwarding, so they drop it completely.
+ */
+const COMMAND_ONLY_SSH_ARGS = ['-o', 'ClearAllForwardings=yes']
+
+const REMOTE_FORWARDING_WARNING = /^(?:warning: )?remote port forwarding failed for listen port \d+$/u
+
+/** Drop the forwarding warning a user's ssh config provokes on unrelated sessions. */
+export function stripForwardingNoise(value: string): string {
+  return value
+    .split(/\r?\n/u)
+    .filter(line => !REMOTE_FORWARDING_WARNING.test(line.trim().toLowerCase()))
+    .join('\n')
+}
+
 /** Build the POSIX bootstrap that resolves the VS Code CLI and starts Agent Host. */
 export function buildRemoteAgentHostCommand(remoteCodeCommand: string): string {
   const requested = quotePosix(remoteCodeCommand)
@@ -272,7 +295,7 @@ export class RemoteSshRuntime extends Service {
     try {
       startup = await runCaptured(
         this.config.sshExecutable,
-        [...this.config.sshArgs, '-T', this.config.sshTarget, startupCommand],
+        [...this.config.sshArgs, ...COMMAND_ONLY_SSH_ARGS, '-T', this.config.sshTarget, startupCommand],
         this.config.startupTimeoutMs,
       )
     } catch (error: unknown) {
@@ -280,7 +303,7 @@ export class RemoteSshRuntime extends Service {
       diagnostics.push(`standalone CLI: ${errorMessage(error)}`)
       startup = { exitCode: null, stdout: '', stderr: '' }
     }
-    const clean = stripAnsi(`${startup.stdout}\n${startup.stderr}`)
+    const clean = stripForwardingNoise(stripAnsi(`${startup.stdout}\n${startup.stderr}`))
     const endpoint = /ws:\/\/(?:localhost|127\.0\.0\.1):(\d+)\?tkn=([^\s]+)/.exec(clean)
     if (endpoint?.[1] !== undefined && endpoint[2] !== undefined) {
       try {
@@ -323,7 +346,7 @@ export class RemoteSshRuntime extends Service {
   private async listEmbeddedAgentHosts(): Promise<string[]> {
     const result = await runCaptured(
       this.config.sshExecutable,
-      [...this.config.sshArgs, '-T', this.config.sshTarget, buildListEmbeddedAgentHostsCommand()],
+      [...this.config.sshArgs, ...COMMAND_ONLY_SSH_ARGS, '-T', this.config.sshTarget, buildListEmbeddedAgentHostsCommand()],
       Math.min(this.config.startupTimeoutMs, 30_000),
     )
     if (result.exitCode !== 0) return []
@@ -334,6 +357,7 @@ export class RemoteSshRuntime extends Service {
     const instanceId = `${this.clientId}-${attempt}`
     const child = spawn(this.config.sshExecutable, [
       ...this.config.sshArgs,
+      ...COMMAND_ONLY_SSH_ARGS,
       '-T',
       this.config.sshTarget,
       buildEmbeddedAgentHostCommand(codeServerPath, instanceId),
@@ -348,7 +372,7 @@ export class RemoteSshRuntime extends Service {
     }
     const tokenResult = await runCaptured(
       this.config.sshExecutable,
-      [...this.config.sshArgs, '-T', this.config.sshTarget, `cat "$HOME/.dsh-ssh-workspace/server-embedded/${instanceId}/data/token"`],
+      [...this.config.sshArgs, ...COMMAND_ONLY_SSH_ARGS, '-T', this.config.sshTarget, `cat "$HOME/.dsh-ssh-workspace/server-embedded/${instanceId}/data/token"`],
       Math.min(this.config.startupTimeoutMs, 30_000),
     )
     const token = tokenResult.stdout.trim()
@@ -365,8 +389,13 @@ export class RemoteSshRuntime extends Service {
       ...this.config.sshArgs,
       '-T',
       '-N',
+      // A host entry in ~/.ssh/config may carry its own RemoteForward (users add
+      // one for a local proxy). Any long-lived session then competes for the
+      // same remote port, so the forwarding fails. ExitOnForwardFailure would
+      // turn that unrelated warning into a dead tunnel; the local -L listener
+      // below is verified by waitForPort instead.
       '-o',
-      'ExitOnForwardFailure=yes',
+      'ExitOnForwardFailure=no',
       '-o',
       'ServerAliveInterval=15',
       '-o',
@@ -450,10 +479,10 @@ async function waitForAgentHostPort(child: ChildProcessWithoutNullStreams, timeo
     child.stderr.on('data', append)
     child.once('error', error => { finish(() => reject(error)) })
     child.once('close', code => {
-      finish(() => reject(new Error(`embedded Agent Host SSH process exited with code ${code}\n${stripAnsi(output)}`)))
+      finish(() => reject(new Error(`embedded Agent Host SSH process exited with code ${code}\n${stripForwardingNoise(stripAnsi(output))}`)))
     })
     const timer = setTimeout(() => {
-      finish(() => reject(new Error(`embedded Agent Host startup timed out after ${timeoutMs}ms\n${stripAnsi(output)}`)))
+      finish(() => reject(new Error(`embedded Agent Host startup timed out after ${timeoutMs}ms\n${stripForwardingNoise(stripAnsi(output))}`)))
     }, timeoutMs)
   })
 }
@@ -467,7 +496,7 @@ function errorMessage(error: unknown): string {
 }
 
 function tailDiagnostic(value: string, maxLength = 2_000): string {
-  const clean = stripAnsi(value).trim()
+  const clean = stripForwardingNoise(stripAnsi(value)).trim()
   return clean.length <= maxLength ? clean : `…${clean.slice(-maxLength)}`
 }
 

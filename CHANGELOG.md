@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.2 — 2026-11-30
+
+- Follow VS Code 1.14x Agent Hosts again: `@microsoft/agent-host-protocol` moves 0.7.0 → 1.1.0, so the handshake offers 1.0.0/0.9.0 instead of the 0.8.0 ceiling that every current server now rejects ("none of which are compatible with this server's version 1.2.0").
+- Stop killing the SSH tunnel over an unrelated forwarding failure. A host entry with its own `RemoteForward` (a local proxy published to the remote loopback) makes every concurrent session race for one remote port; `ExitOnForwardFailure=yes` turned that warning into a dead tunnel and every candidate then failed with "websocket failed to open". The local `-L` listener is validated by the existing port probe instead.
+- Command-only sessions (Agent Host start, build listing, token read, reachability probe) now pass `ClearAllForwardings=yes`: they no longer contend for the user's reverse tunnel or print its warning.
+- Diagnostics no longer quote the harmless "remote port forwarding failed for listen port N" line.
+
 ## 1.0.1 — 2026-10-20
 
 - Fix permanent "client shut down" failures after the remote machine reboots or the SSH transport drops. The per-host AHP connection is now supervised: a closed connection triggers a single-flight transparent reconnect, and tool calls join the fresh attempt instead of failing forever (previously only a DSH restart recovered the workspace).

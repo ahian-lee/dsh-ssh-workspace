@@ -138,7 +138,11 @@ export class RemoteDshHostTunnel {
     const ssh = spawn(config.sshExecutable, [
       ...config.sshArgs,
       '-T',
-      '-o', 'ExitOnForwardFailure=yes',
+      // Do not abort on a forwarding failure: a host entry may carry its own
+      // RemoteForward and then lose the race for that remote port, which has
+      // nothing to do with the SOCKS listener this tunnel depends on.
+      // waitForPort(socksPort) is the real readiness check.
+      '-o', 'ExitOnForwardFailure=no',
       '-o', 'ServerAliveInterval=15',
       '-o', 'ServerAliveCountMax=3',
       '-D', `127.0.0.1:${String(socksPort)}`,

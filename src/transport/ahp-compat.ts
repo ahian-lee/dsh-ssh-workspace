@@ -10,8 +10,13 @@ import { RpcError } from '@microsoft/agent-host-protocol/client'
  * the transparent filesystem, subprocess and PTY integration suite passes
  * against a real Agent Host. Once the SDK publishes that protocol, the Set
  * below de-duplicates it automatically.
+ *
+ * Empty since the SDK moved to 1.1.0: its own SUPPORTED_PROTOCOL_VERSIONS
+ * (1.0.0, 0.9.0) already covers every Agent Host that VS Code Server 1.14x
+ * ships. Offering 0.8.0 here would be a lie — the 1.1.0 client no longer
+ * speaks that wire format.
  */
-export const VALIDATED_FORWARD_PROTOCOL_VERSIONS = ['0.8.0'] as const
+export const VALIDATED_FORWARD_PROTOCOL_VERSIONS: readonly string[] = []
 
 /** Single source of truth for every initialize handshake and diagnostic. */
 export const DSH_AHP_PROTOCOL_VERSIONS = Object.freeze([
