@@ -8,6 +8,7 @@ import { FsVersion } from '@deepseek-ai/dsh-fs'
 import type { RemoteSshRuntime } from '../src/transport/runtime.ts'
 import { WorkspacePathMapper } from '../src/transport/runtime.ts'
 import RemoteSshFileSystem from '../src/transport/fs.ts'
+import TransparentFileSystem from '../src/routing/fs.ts'
 import { describe, expect, it } from 'vitest'
 
 interface NodeEntry { type: 'file' | 'directory'; data: string | Uint8Array; etag: string }
@@ -123,5 +124,49 @@ describe('RemoteSshFileSystem', () => {
       mode: 'workspace-write', workspaceRoot: local,
     })).rejects.toMatchObject({ code: 'FS_SANDBOX_DENIED' })
     await ctx.fiber.dispose()
+  })
+})
+
+describe('TransparentFileSystem.processPathFromHostPath', () => {
+  it('delegates local host paths while rejecting remote aliases, removed aliases, and remote POSIX paths', async () => {
+    const ctx = new Context()
+    const mapped: string[] = []
+    const localAlias = resolve('tests', 'remote-alias')
+    const removedAlias = resolve('tests', 'removed-alias')
+    const localFs = {
+      sandboxMode: 'workspace-write',
+      processPathFromHostPath: (hostPath: string) => {
+        mapped.push(hostPath)
+        return `mapped:${hostPath}`
+      },
+    }
+    const manager = {
+      route: (path?: string) => {
+        if (path === localAlias || path === `${localAlias}\\file.txt`) {
+          return { kind: 'remote' as const }
+        }
+        if (path === removedAlias) {
+          throw new Error('dsh-ssh-workspace: workspace alias is no longer configured')
+        }
+        if (path?.startsWith('/srv/')) {
+          return { kind: 'remote' as const }
+        }
+        return { kind: 'local' as const }
+      },
+    }
+    ctx.provide('localFs', localFs as never)
+    ctx.provide('remoteSshManager', manager as never)
+    await ctx.plugin(TransparentFileSystem)
+    try {
+      const realLocal = 'C:\\projects\\demo\\index.html'
+      expect(ctx.fs.processPathFromHostPath(realLocal)).toBe(`mapped:${realLocal}`)
+      expect(ctx.fs.processPathFromHostPath(localAlias)).toBeUndefined()
+      expect(ctx.fs.processPathFromHostPath(`${localAlias}\\file.txt`)).toBeUndefined()
+      expect(ctx.fs.processPathFromHostPath(removedAlias)).toBeUndefined()
+      expect(ctx.fs.processPathFromHostPath('/srv/project/readme.txt')).toBeUndefined()
+      expect(mapped).toEqual([realLocal])
+    } finally {
+      await ctx.fiber.dispose()
+    }
   })
 })

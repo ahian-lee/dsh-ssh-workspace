@@ -4,7 +4,7 @@
   <a href="https://github.com/ahian-lee/dsh-ssh-workspace/releases/latest"><img src="https://img.shields.io/github/v/release/ahian-lee/dsh-ssh-workspace?display_name=release&label=release&color=0f766e" alt="release"/></a>
   <a href="https://github.com/ahian-lee/dsh-ssh-workspace/releases"><img src="https://img.shields.io/github/downloads/ahian-lee/dsh-ssh-workspace/total?label=downloads&color=0f766e" alt="downloads"/></a>
   <img src="https://img.shields.io/badge/DSH-0.2%20%7C%200.3.0--rc.4-teal" alt="DSH compatibility"/>
-  <img src="https://img.shields.io/badge/tests-44%2F44%20passing-16a34a" alt="tests"/>
+  <img src="https://img.shields.io/badge/tests-46%2F46%20passing-16a34a" alt="tests"/>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-blue" alt="license"/></a>
 </p>
 
@@ -23,11 +23,17 @@
 - **紧跟最新 VS Code Server 协议（`v1.0.2`）**：升级至 `@microsoft/agent-host-protocol` 1.1.0，实测 VS Code Server 1.148.0 稳定协商 `1.0.0` 协议，端到端建连约 2.7 秒。
 - **兼容复杂真实 `~/.ssh/config`（`v1.0.2`）**：完整支持 `Include`、`ProxyJump`；即使主机条目自带 `RemoteForward` 也不会互相抢端口炸隧道——纯命令探测会话自动传 `ClearAllForwardings=yes`，转发会话容忍已有端口警告并做本地探活确认。
 - **显式安全边界，绝不静默误改本机**：远端映射失效或被移除时直接报错，**绝不静默回退到本地执行**；远端任意 Bash 必须由用户在对应会话显式切到“完全权限”，本地默认权限完全不受影响。
-- **双代兼容 + 工程级测试（`v1.0.3`）**：同时适配 **DSH 0.2.x 与 0.3.0-rc.4**，预构建免编译安装，通过 **10 个测试文件 / 44 项自动化测试**，已入选 `awesome-dsh-plugin` 精选列表。
+- **双代兼容 + 工程级测试（`v1.0.4`）**：同时适配 **DSH 0.2.x 与 0.3.0-rc.4**，预构建免编译安装，通过 **10 个测试文件 / 46 项自动化测试**（含本地文件打开/定位宿主路径映射与远程工作区 PTC 模式回归），已入选 `awesome-dsh-plugin` 精选列表。
 
-## 下载趋势
+## Star History
 
-![dsh-ssh-workspace 下载趋势](assets/downloads-xkcd.svg)
+<a href="https://www.star-history.com/#ahian-lee/dsh-ssh-workspace&Date">
+ <picture>
+   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=ahian-lee/dsh-ssh-workspace&type=Date&theme=dark" />
+   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=ahian-lee/dsh-ssh-workspace&type=Date" />
+   <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=ahian-lee/dsh-ssh-workspace&type=Date" />
+ </picture>
+</a>
 
 ![添加 SSH 工作区](assets/workspace-picker.png)
 

@@ -14,7 +14,7 @@ import type {
   FsWriteOutcome,
 } from '@deepseek-ai/dsh-fs'
 import type { SandboxExecutionPolicy } from '@deepseek-ai/dsh-sandbox'
-import type { RemoteSshManager, RemoteWorkspaceRoute } from './manager.ts'
+import type { ExecutionRoute, RemoteSshManager, RemoteWorkspaceRoute } from './manager.ts'
 import { binaryWriter } from '../transport/binary-fs.ts'
 import type { FsBytesWriteOutcome } from '../transport/binary-fs.ts'
 
@@ -50,6 +50,20 @@ export class TransparentFileSystem extends FileSystem {
   override processPath(target: FsTarget): string {
     const decoded = decodeTarget(target)
     return decoded === undefined ? this.local.processPath(target) : target.displayPath
+  }
+
+  override processPathFromHostPath(hostPath: string): string | undefined {
+    // Only genuine local host paths may map back into the local execution world.
+    // Configured remote aliases, removed remote aliases, and remote POSIX paths
+    // must never become native local reveal/open targets.
+    let route: ExecutionRoute
+    try {
+      route = this.manager.route(hostPath)
+    } catch {
+      return undefined
+    }
+    if (route.kind !== 'local') return undefined
+    return this.local.processPathFromHostPath(hostPath)
   }
 
   override fileUrl(target: FsTarget): string {

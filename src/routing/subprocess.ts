@@ -53,7 +53,10 @@ export class TransparentSubprocessRuntime extends SubprocessRuntime {
 
   override spawn(spec: SubprocessSpawnSpec): SubprocessHandle {
     const route = this.manager.route(undefined, spec.cwd)
-    if (route.kind === 'local') return this.local.spawn(spec)
+    // Control-pipe subprocesses (e.g. DSH's PTC run_code worker) require a
+    // harness control channel that remote AHP handles do not provide. Keep the
+    // worker local; tool calls it invokes still route by cwd.
+    if (route.kind === 'local' || spec.stdio.control === 'pipe') return this.local.spawn(spec)
     const handle = new RemoteAhpProcessHandle(
       route,
       this.manager.workspaceContext(route),

@@ -186,6 +186,42 @@ describe('AHP transparent subprocess', () => {
     expect(buildRemoteStdinWriterCommand("/tmp/a'b.fifo", "end'marker")).toContain("'/tmp/a'\"'\"'b.fifo'")
   })
 
+  it('routes control-pipe spawns (PTC worker) locally even for a remote workspace cwd', async () => {
+    const ctx = new Context()
+    const alias = resolve('tests', 'remote-process')
+    let localSpawned: SubprocessSpawnSpec | undefined
+    const fakeHandle = { pid: 123, done: Promise.resolve({ exitCode: 0, signal: null }), terminate() {}, waitForExit: async () => true, collected: {} }
+    const manager = {
+      route: () => ({
+        kind: 'remote' as const,
+        server: { id: 'devbox', label: 'Devbox', sshTarget: 'test-devbox' },
+        workspace: { id: 'project', serverId: 'devbox', remotePath: '/srv/project' },
+        aliasPath: alias,
+        mapper: new WorkspacePathMapper(alias, '/srv/project'),
+      }),
+      workspaceContext: async () => { throw new Error('must not spawn remotely when stdio.control is pipe') },
+      workspaceShell: async () => { throw new Error('must not spawn remotely when stdio.control is pipe') },
+    }
+    ctx.provide('localSubprocess', {
+      resolveExecutable: async (command: string) => command,
+      spawn: (spec: SubprocessSpawnSpec) => { localSpawned = spec; return fakeHandle },
+    } as never)
+    ctx.provide('remoteSshManager', manager as never)
+    await ctx.plugin(TransparentSubprocessRuntime)
+    try {
+      const spec: SubprocessSpawnSpec = {
+        argv: ['node', 'C:\\dsh\\ptc-runtime\\process.js'],
+        cwd: alias,
+        stdio: { stdin: 'pipe', stdout: 'pipe', stderr: 'pipe', control: 'pipe' },
+        graceMs: 100,
+      }
+      expect(ctx.subprocess.spawn(spec)).toBe(fakeHandle)
+      expect(localSpawned).toBe(spec)
+    } finally {
+      await ctx.fiber.dispose()
+    }
+  })
+
   it('allocates interactive terminals through AHP without an SSH process', async () => {
     const { ctx, alias, getSshFallbacks } = await setup()
     try {

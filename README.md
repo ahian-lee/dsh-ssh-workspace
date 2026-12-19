@@ -4,7 +4,7 @@
   <a href="https://github.com/ahian-lee/dsh-ssh-workspace/releases/latest"><img src="https://img.shields.io/github/v/release/ahian-lee/dsh-ssh-workspace?display_name=release&label=release&color=0f766e" alt="release"/></a>
   <a href="https://github.com/ahian-lee/dsh-ssh-workspace/releases"><img src="https://img.shields.io/github/downloads/ahian-lee/dsh-ssh-workspace/total?label=downloads&color=0f766e" alt="downloads"/></a>
   <img src="https://img.shields.io/badge/DSH-0.2%20%7C%200.3.0--rc.4-teal" alt="DSH compatibility"/>
-  <img src="https://img.shields.io/badge/tests-44%2F44%20passing-16a34a" alt="tests"/>
+  <img src="https://img.shields.io/badge/tests-46%2F46%20passing-16a34a" alt="tests"/>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-blue" alt="license"/></a>
 </p>
 
@@ -23,11 +23,17 @@ Use a Linux SSH project as a first-class workspace inside DSH Desktop. Pick a ho
 - **Tracks live VS Code Server protocols (`v1.0.2`):** Upgraded to `@microsoft/agent-host-protocol` 1.1.0, negotiating protocol `1.0.0` cleanly on VS Code Server 1.148.0 (~2.7 s end-to-end connect in live SSH verification).
 - **Plays nice with real `~/.ssh/config` setups (`v1.0.2`):** Supports `Include`, `ProxyJump`, and even hosts carrying their own `RemoteForward` rules — command-only sessions pass `ClearAllForwardings=yes` so background probes never fight or kill your existing reverse tunnels.
 - **Fail-loud safety boundary:** If a remote mapping breaks or is removed, operations fail explicitly instead of silently falling back and touching your local files. Arbitrary remote Bash requires explicit per-conversation **Full access**; local defaults remain untouched.
-- **Dual-series compatibility & tested discipline (`v1.0.3`):** Supports both **DSH 0.2.x and 0.3.0-rc.4**, ships prebuilt (zero user-side compilation), passes **10 test files / 44 automated tests**, and is featured in `awesome-dsh-plugin`.
+- **Dual-series compatibility & tested discipline (`v1.0.4`):** Supports both **DSH 0.2.x and 0.3.0-rc.4**, ships prebuilt (zero user-side compilation), passes **10 test files / 46 automated tests** (including local reveal/open host-path mapping and remote PTC worker routing), and is featured in `awesome-dsh-plugin`.
 
-## Download History
+## Star History
 
-![dsh-ssh-workspace release download history](assets/downloads-xkcd.svg)
+<a href="https://www.star-history.com/#ahian-lee/dsh-ssh-workspace&Date">
+ <picture>
+   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=ahian-lee/dsh-ssh-workspace&type=Date&theme=dark" />
+   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=ahian-lee/dsh-ssh-workspace&type=Date" />
+   <img alt="Star History Chart" src="https://api.star-history.com/svg?repos=ahian-lee/dsh-ssh-workspace&type=Date" />
+ </picture>
+</a>
 
 ![Add a remote workspace](assets/workspace-picker.png)
 
