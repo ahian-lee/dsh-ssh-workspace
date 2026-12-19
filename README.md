@@ -1,12 +1,33 @@
 # SSH Workspace for DeepSeek Harness
 
-[中文](README.zh.md) · [Download](https://github.com/ahian-lee/dsh-ssh-workspace/releases/latest)
+<p>
+  <a href="https://github.com/ahian-lee/dsh-ssh-workspace/releases/latest"><img src="https://img.shields.io/github/v/release/ahian-lee/dsh-ssh-workspace?display_name=release&label=release&color=0f766e" alt="release"/></a>
+  <a href="https://github.com/ahian-lee/dsh-ssh-workspace/releases"><img src="https://img.shields.io/github/downloads/ahian-lee/dsh-ssh-workspace/total?label=downloads&color=0f766e" alt="downloads"/></a>
+  <img src="https://img.shields.io/badge/DSH-0.2%20%7C%200.3.0--rc.4-teal" alt="DSH compatibility"/>
+  <img src="https://img.shields.io/badge/tests-44%2F44%20passing-16a34a" alt="tests"/>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-blue" alt="license"/></a>
+</p>
+
+[中文](README.zh.md) · [Download](https://github.com/ahian-lee/dsh-ssh-workspace/releases/latest) · [awesome-dsh-plugin](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin)
 
 **Unofficial community plugin.** Maintained by ahian-lee; derived from [Yan-Zero/dsh-remote-ssh](https://github.com/Yan-Zero/dsh-remote-ssh), under Apache-2.0.
 
-Use a Linux SSH project as a regular workspace in DSH Desktop. Pick a host and a remote directory, then use the usual file, search and Bash tools in that workspace.
+Use a Linux SSH project as a first-class workspace inside DSH Desktop. Pick a host and a remote directory, then use the exact same file, ripgrep search, and Bash tools you already rely on — with zero extra `remote_*` tool clutter and production-minded connection resilience.
 
-**DSH, its conversation runtime, model requests and plugins stay on your local computer.** Supported workspace file operations, search, subprocesses and Bash run through SSH on the selected host. Installing this plugin does not install a different DSH version or move every plugin to the server.
+**DSH, its conversation runtime, model requests and plugins stay on your local computer.** Only workspace file operations, search, subprocesses and Bash route over SSH to the selected host. Installing this plugin never replaces your DSH binary or forces you to reinstall plugins on every server.
+
+## Why dsh-ssh-workspace?
+
+- **Local brain, remote hands (transparent routing):** Keeps DSH's runtime, memory, model requests, and plugin stack local while transparently routing stock file, search, and Bash tools to the mapped SSH host — no duplicate `remote_*` tool definitions bloating your prompt.
+- **Survives remote reboots & drops (`v1.0.1`):** A supervised per-host Agent Host Protocol (AHP) connection performs **single-flight auto-reconnect** after network hiccups or server reboots. No more permanent `"client shut down"` sessions forcing a full DSH restart — and in-flight commands are never blindly replayed to avoid duplicate side effects.
+- **Tracks live VS Code Server protocols (`v1.0.2`):** Upgraded to `@microsoft/agent-host-protocol` 1.1.0, negotiating protocol `1.0.0` cleanly on VS Code Server 1.148.0 (~2.7 s end-to-end connect in live SSH verification).
+- **Plays nice with real `~/.ssh/config` setups (`v1.0.2`):** Supports `Include`, `ProxyJump`, and even hosts carrying their own `RemoteForward` rules — command-only sessions pass `ClearAllForwardings=yes` so background probes never fight or kill your existing reverse tunnels.
+- **Fail-loud safety boundary:** If a remote mapping breaks or is removed, operations fail explicitly instead of silently falling back and touching your local files. Arbitrary remote Bash requires explicit per-conversation **Full access**; local defaults remain untouched.
+- **Dual-series compatibility & tested discipline (`v1.0.3`):** Supports both **DSH 0.2.x and 0.3.0-rc.4**, ships prebuilt (zero user-side compilation), passes **10 test files / 44 automated tests**, and is featured in `awesome-dsh-plugin`.
+
+## Download History
+
+![dsh-ssh-workspace release download history](assets/downloads-xkcd.svg)
 
 ![Add a remote workspace](assets/workspace-picker.png)
 
@@ -25,9 +46,9 @@ Screenshots use demonstration host names and directories, not a bundled host con
 
 ## Compatibility
 
-Validated on **Windows DSH Desktop 0.2.0-rc.2**, with Linux/POSIX remote hosts and Node.js 22+. The bundle currently uses the Windows local PowerShell sandbox provider. Linux/macOS local hosts, Windows remote hosts, the optional legacy TUI adapter and full remote DSH backend are **not supported by this release**.
+Validated on **Windows DSH Desktop `0.2.0-rc.2` – `0.3.0-rc.4`**, with Linux/POSIX remote hosts and Node.js 22+. The bundle currently uses the Windows local PowerShell sandbox provider. Linux/macOS local hosts, Windows remote hosts, the optional legacy TUI adapter and full remote DSH backend are **not supported by this release**.
 
-This fork adapts the upstream 0.2.4 plugin to DSH's 0.2 Desktop service, settings, shell execution and UI slot APIs. It is not an upstream release.
+This fork adapts the upstream 0.2.4 plugin to DSH 0.2/0.3 Desktop services, settings, plugin-manager configuration (`plugins.bundle.config`), shell execution and UI slot APIs. It is not an upstream release.
 
 ## Install
 

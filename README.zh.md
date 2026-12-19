@@ -1,12 +1,33 @@
 # SSH Workspace：DeepSeek Harness 远程工作区
 
-[English](README.md) · [下载安装包](https://github.com/ahian-lee/dsh-ssh-workspace/releases/latest)
+<p>
+  <a href="https://github.com/ahian-lee/dsh-ssh-workspace/releases/latest"><img src="https://img.shields.io/github/v/release/ahian-lee/dsh-ssh-workspace?display_name=release&label=release&color=0f766e" alt="release"/></a>
+  <a href="https://github.com/ahian-lee/dsh-ssh-workspace/releases"><img src="https://img.shields.io/github/downloads/ahian-lee/dsh-ssh-workspace/total?label=downloads&color=0f766e" alt="downloads"/></a>
+  <img src="https://img.shields.io/badge/DSH-0.2%20%7C%200.3.0--rc.4-teal" alt="DSH compatibility"/>
+  <img src="https://img.shields.io/badge/tests-44%2F44%20passing-16a34a" alt="tests"/>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-blue" alt="license"/></a>
+</p>
+
+[English](README.md) · [下载安装包](https://github.com/ahian-lee/dsh-ssh-workspace/releases/latest) · [awesome-dsh-plugin](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin)
 
 **非官方社区插件**，由 ahian-lee 维护；基于 [Yan-Zero/dsh-remote-ssh](https://github.com/Yan-Zero/dsh-remote-ssh) 修改，保留 Apache-2.0 许可证和原作者署名。
 
-在 DSH Desktop 中选择 SSH 主机和远端目录，像普通项目一样建立工作区、创建对话，并使用原有的文件、搜索与 Bash 工具。
+在 DSH Desktop 中把 Linux SSH 服务器直接当成本地普通工作区使用：选主机、选远端目录，原有文件、ripgrep 搜索与 Bash 工具透明路由到远端——**零 `remote_*` 工具污染，断线自愈，稳定扛住真实生产 SSH 环境**。
 
-**DSH 主程序、对话运行时、模型请求和插件仍在本地运行。** 插件将支持的工作区文件操作、搜索、子进程和 Bash 路由到对应 SSH 主机。安装它不需要换一份 DSH，也不会把所有插件搬到远端。
+**DSH 主程序、对话运行时、模型请求和插件仍在本地运行。** 插件只将工作区文件操作、搜索、子进程和 Bash 路由到对应 SSH 主机。安装它不需要换一份 DSH，也不会把你的插件栈搬到远端。
+
+## 为什么选 dsh-ssh-workspace？
+
+- **控制面留本地，执行面透明路由**：对话历史、记忆、模型请求与全部插件留在本地；不另造一套 `remote_*` 工具污染上下文，模型直接用原生文件、搜索与 Bash 工具操作远端项目。
+- **远端重启 / 断网自动自愈（`v1.0.1`）**：per-host AHP 长连接带监督机制与 **single-flight 单次重连**，服务器重启或链路抖动后告别永久 `"client shut down"` 死锁，下一条调用自动接入新连接；且不会盲目重放断线前可能带副作用的在途命令。
+- **紧跟最新 VS Code Server 协议（`v1.0.2`）**：升级至 `@microsoft/agent-host-protocol` 1.1.0，实测 VS Code Server 1.148.0 稳定协商 `1.0.0` 协议，端到端建连约 2.7 秒。
+- **兼容复杂真实 `~/.ssh/config`（`v1.0.2`）**：完整支持 `Include`、`ProxyJump`；即使主机条目自带 `RemoteForward` 也不会互相抢端口炸隧道——纯命令探测会话自动传 `ClearAllForwardings=yes`，转发会话容忍已有端口警告并做本地探活确认。
+- **显式安全边界，绝不静默误改本机**：远端映射失效或被移除时直接报错，**绝不静默回退到本地执行**；远端任意 Bash 必须由用户在对应会话显式切到“完全权限”，本地默认权限完全不受影响。
+- **双代兼容 + 工程级测试（`v1.0.3`）**：同时适配 **DSH 0.2.x 与 0.3.0-rc.4**，预构建免编译安装，通过 **10 个测试文件 / 44 项自动化测试**，已入选 `awesome-dsh-plugin` 精选列表。
+
+## 下载趋势
+
+![dsh-ssh-workspace 下载趋势](assets/downloads-xkcd.svg)
 
 ![添加 SSH 工作区](assets/workspace-picker.png)
 
@@ -25,9 +46,9 @@
 
 ## 支持范围
 
-本版已验证 **Windows DSH Desktop 0.2.0-rc.2 + Linux/POSIX SSH 远端**，要求 Node.js 22+。本地执行使用 Windows PowerShell 沙箱提供者。暂不支持 Linux/macOS 本地主机、Windows SSH 远端、遗留 TUI 适配器和整个 DSH 后端迁移到远端的模式。
+本版已验证 **Windows DSH Desktop `0.2.0-rc.2` – `0.3.0-rc.4` + Linux/POSIX SSH 远端**，要求 Node.js 22+。本地执行使用 Windows PowerShell 沙箱提供者。暂不支持 Linux/macOS 本地主机、Windows SSH 远端、遗留 TUI 适配器和整个 DSH 后端迁移到远端的模式。
 
-这是基于上游 0.2.4 的 Desktop 兼容分支，适配了 DSH 0.2 的服务、设置、Shell 执行结果和 UI 插槽接口，并非原作者发布的版本。
+这是基于上游 0.2.4 的 Desktop 兼容分支，适配了 DSH 0.2/0.3 的服务、设置、插件管理配置页（`plugins.bundle.config`）、Shell 执行结果和 UI 插槽接口，并非原作者发布的版本。
 
 ## 安装
 
