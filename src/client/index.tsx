@@ -3,7 +3,6 @@
 
 import type { ClientContext } from '@deepseek-ai/dsh-client-runtime/client'
 import type {} from '@deepseek-ai/dsh-client-ui-settings/client'
-import type {} from '@deepseek-ai/dsh-client-ui-settings-plugins/client'
 import type {} from '@deepseek-ai/dsh-client-ui-workspace/client'
 import type {} from '@deepseek-ai/dsh-client-locale/client'
 import type {} from '@deepseek-ai/dsh-client-ui-slots'
@@ -48,9 +47,9 @@ export async function apply(ctx: ClientContext): Promise<void> {
     ctx.slots.inject(slot, () => ctx.slots.register({ name: slot, priority: -10, inject: flowInjected }, RemoteWorkspaceFlow))
   }
 
-  ctx.slots.inject('settings.plugin.item', () => ctx.slots.register({
-    name: 'settings.plugin.item', id: 'remote-ssh', order: 30, inject: () => ({ t }),
-  }, RemoteSshPluginCard))
+  ctx.slots.inject('plugins.bundle.config', () => ctx.slots.register({
+    name: 'plugins.bundle.config', key: 'dsh-ssh-workspace', inject: () => ({ t }),
+  } as never, RemoteSshPluginCard))
 }
 
 /** Detect the gateway before registering any local-only Remote SSH chrome. */

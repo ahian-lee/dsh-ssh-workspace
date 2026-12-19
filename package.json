@@ -1,7 +1,7 @@
 {
   "name": "dsh-ssh-workspace",
-  "version": "1.0.2",
-  "description": "Transparent SSH workspaces for DeepSeek Harness Desktop 0.2: local runtime, remote files, search and Bash.",
+  "version": "1.0.3",
+  "description": "Transparent SSH workspaces for DeepSeek Harness Desktop 0.2/0.3: local runtime, remote files, search and Bash.",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/ahian-lee/dsh-ssh-workspace.git"
@@ -70,7 +70,7 @@
     "client": {
       "inject": [
         "@deepseek-ai/dsh-client-ui-settings",
-        "@deepseek-ai/dsh-client-ui-settings-plugins",
+        "@deepseek-ai/dsh-client-ui-plugin-manager",
         "@deepseek-ai/dsh-client-ui-workspace",
         "@deepseek-ai/dsh-client-locale",
         "@deepseek-ai/dsh-client-ui-slots",
@@ -83,33 +83,33 @@
     "@deepseek-harness-tui/dsh-tui": "^0.7.0",
     "dsh-host": "^0.1.0",
     "@deepseek-ai/cordis": "^4.0.1-rc.1",
-    "@deepseek-ai/dsh-agent": "^0.2.0-rc.2",
-    "@deepseek-ai/dsh-fs": "^0.2.0-rc.2",
-    "@deepseek-ai/dsh-fs-local": "^0.2.0-rc.2",
-    "@deepseek-ai/dsh-fs-sandbox": "^0.2.0-rc.2",
-    "@deepseek-ai/dsh-settings": "^0.2.0-rc.2",
-    "@deepseek-ai/dsh-spill": "^0.2.0-rc.2",
-    "@deepseek-ai/dsh-spill-local": "^0.2.0-rc.2",
-    "@deepseek-ai/dsh-subprocess": "^0.2.0-rc.2",
-    "@deepseek-ai/dsh-subprocess-local": "^0.2.0-rc.2",
-    "@deepseek-ai/dsh-bash-local": "^0.2.0-rc.2",
-    "@deepseek-ai/dsh-pwsh-local": "^0.2.0-rc.2",
-    "@deepseek-ai/dsh-tool-bash": "^0.2.0-rc.2",
-    "@deepseek-ai/dsh-tool-pwsh": "^0.2.0-rc.2",
-    "@deepseek-ai/dsh-workspace": "^0.2.0-rc.2",
-    "@deepseek-ai/dsh-host-webserver": "^0.2.0-rc.2",
+    "@deepseek-ai/dsh-agent": ">=0.2.0-rc.2 <0.4.0",
+    "@deepseek-ai/dsh-fs": ">=0.2.0-rc.2 <0.4.0",
+    "@deepseek-ai/dsh-fs-local": ">=0.2.0-rc.2 <0.4.0",
+    "@deepseek-ai/dsh-fs-sandbox": ">=0.2.0-rc.2 <0.4.0",
+    "@deepseek-ai/dsh-settings": ">=0.2.0-rc.2 <0.4.0",
+    "@deepseek-ai/dsh-spill": ">=0.2.0-rc.2 <0.4.0",
+    "@deepseek-ai/dsh-spill-local": ">=0.2.0-rc.2 <0.4.0",
+    "@deepseek-ai/dsh-subprocess": ">=0.2.0-rc.2 <0.4.0",
+    "@deepseek-ai/dsh-subprocess-local": ">=0.2.0-rc.2 <0.4.0",
+    "@deepseek-ai/dsh-bash-local": ">=0.2.0-rc.2 <0.4.0",
+    "@deepseek-ai/dsh-pwsh-local": ">=0.2.0-rc.2 <0.4.0",
+    "@deepseek-ai/dsh-tool-bash": ">=0.2.0-rc.2 <0.4.0",
+    "@deepseek-ai/dsh-tool-pwsh": ">=0.2.0-rc.2 <0.4.0",
+    "@deepseek-ai/dsh-workspace": ">=0.2.0-rc.2 <0.4.0",
+    "@deepseek-ai/dsh-host-webserver": ">=0.2.0-rc.2 <0.4.0",
     "@deepseek-ai/dsh-host-apiproxy": "*",
-    "@deepseek-ai/dsh-host-directory-picker-browse": "^0.2.0-rc.2",
+    "@deepseek-ai/dsh-host-directory-picker-browse": ">=0.2.0-rc.2 <0.4.0",
     "@deepseek-ai/dsh-client-runtime": "*",
-    "@deepseek-ai/dsh-client-locale": "^0.2.0-rc.2",
-    "@deepseek-ai/dsh-client-ui-slots": "^0.2.0-rc.2",
-    "@deepseek-ai/dsh-client-ui-settings-plugins": "^0.2.0-rc.2",
-    "@deepseek-ai/dsh-client-ui-workspace": "^0.2.0-rc.2",
-    "@deepseek-ai/dsh-llm": "^0.2.0-rc.2",
-    "@deepseek-ai/dsh-sandbox": "^0.2.0-rc.2",
-    "@deepseek-ai/dsh-shell": "^0.2.0-rc.2",
-    "@deepseek-ai/dsh-system-prompt": "^0.2.0-rc.2",
-    "@deepseek-ai/dsh-tools": "^0.2.0-rc.2",
+    "@deepseek-ai/dsh-client-locale": ">=0.2.0-rc.2 <0.4.0",
+    "@deepseek-ai/dsh-client-ui-slots": ">=0.2.0-rc.2 <0.4.0",
+    "@deepseek-ai/dsh-client-ui-plugin-manager": ">=0.2.0-rc.2 <0.4.0",
+    "@deepseek-ai/dsh-client-ui-workspace": ">=0.2.0-rc.2 <0.4.0",
+    "@deepseek-ai/dsh-llm": ">=0.2.0-rc.2 <0.4.0",
+    "@deepseek-ai/dsh-sandbox": ">=0.2.0-rc.2 <0.4.0",
+    "@deepseek-ai/dsh-shell": ">=0.2.0-rc.2 <0.4.0",
+    "@deepseek-ai/dsh-system-prompt": ">=0.2.0-rc.2 <0.4.0",
+    "@deepseek-ai/dsh-tools": ">=0.2.0-rc.2 <0.4.0",
     "@deepseek-ai/schemastery": "^3.18.1-rc.1"
   },
   "peerDependenciesMeta": {
@@ -123,6 +123,12 @@
       "optional": true
     },
     "@deepseek-ai/dsh-client-runtime": {
+      "optional": true
+    },
+    "@deepseek-ai/dsh-client-ui-plugin-manager": {
+      "optional": true
+    },
+    "@deepseek-ai/dsh-host-directory-picker-browse": {
       "optional": true
     }
   },
@@ -175,7 +181,7 @@
   "author": "ahian-lee",
   "engines": {
     "node": ">=22",
-    "dsh": "^0.2.0-rc.2"
+    "dsh": ">=0.2.0-rc.2 <0.4.0"
   },
   "keywords": [
     "dsh-plugin",
